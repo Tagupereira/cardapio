@@ -122,6 +122,8 @@ button{cursor:pointer}
 .send{width:100%;margin-top:22px;padding:16px;border:0;border-radius:14px;background:#1FAF55;color:#fff;font-weight:700;font-size:1.05rem;display:flex;align-items:center;justify-content:center;gap:10px}
 .hint{font-size:.8rem;color:var(--muted);text-align:center;margin-top:10px}
 body.lock{overflow:hidden}
+.dica-gratis{color:#4ade80;font-size:.85rem;margin-top:6px}
+.resumo{display:flex;justify-content:space-between;color:var(--muted);padding-top:8px;font-size:.95rem}
 .home .status{margin:-6px 0 14px;padding:6px 14px;border-radius:999px;border:1.5px solid;font-size:.9rem;letter-spacing:.08em}
 .status.on{color:#4ade80;border-color:#4ade80}.status.off{color:#ff8a78;border-color:#ff8a78}
 .aviso{margin:8px 14px 0;padding:10px 14px;border-radius:12px;background:#2a1410;border:1.5px solid #ff8a78;color:#ffb4a8;font-size:.9rem;text-align:center}
@@ -237,6 +239,9 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document
     </div>
     <div id="lines"></div>
     <div id="checkout">
+      <div class="resumo" id="linha-sub" hidden><span>Subtotal</span><span id="sub"></span></div>
+      <div class="resumo" id="linha-taxa" hidden><span>Taxa de entrega</span><span id="taxa"></span></div>
+      <p class="dica-gratis" id="dica-gratis" hidden></p>
       <div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
 
       <div class="modo" role="radiogroup" aria-label="Como receber">
@@ -247,6 +252,9 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document
       <div class="f" id="f-name"><label for="name">Seu nome</label>
         <input id="name" autocomplete="name" placeholder="Como devemos te chamar?">
         <div class="err">Informe seu nome.</div></div>
+      <div class="f" id="f-bairro" hidden><label for="bairro">Bairro</label>
+        <select id="bairro"></select>
+        <div class="err">Escolha o bairro para calcular a entrega.</div></div>
       <div class="f" id="f-addr"><label for="addr">Endereço de entrega</label>
         <input id="addr" autocomplete="street-address" placeholder="Rua, número e bairro">
         <div class="err">Informe o endereço para entrega.</div></div>
@@ -356,6 +364,14 @@ async function loadConfig() {
     const bg = c.backgroundurl || (c.backgrounddrive ? imgGoogle + c.backgrounddrive : "");
     if (bg) $("home").style.setProperty("--bg-img", `url("${bg}")`);
     if (c.subtitulo) $("subtitle").textContent = c.subtitulo;
+    const tx = money(c.taxaentrega); taxaEntrega = tx > 0 ? tx : 0;
+    const gr = money(c.entregagratis); entregaGratis = gr > 0 ? gr : 0;
+    // aba opcional "entrega" (bairro, taxa, estado): se existir, o cliente escolhe o bairro
+    getSheet("entrega").catch(() => []).then(ent => {
+      bairros = ent.map(r => ({ nome: String(r.bairro || "").trim(), taxa: money(r.taxa), off: String(r.estado || "").trim().toLowerCase() === "off" }))
+        .filter(b => b.nome && !isNaN(b.taxa) && !b.off);
+      renderBairros(); atualizarResumo(); syncPagamento();
+    });
     horario = { forcar: slugify(c.aberto || ""), aviso: String(c.avisofechado || "").trim(), tz: String(c.fusohorario || "").trim() || "America/Sao_Paulo",
       dias: DIAS.map(d => parseFaixas(c[d])), temHorario: DIAS.some(d => String(c[d] || "").trim()) };
     atualizarStatus();
@@ -522,7 +538,7 @@ function renderLines(total) {
         <button data-i="${i}" data-d="1" aria-label="Adicionar um ${esc(c.name)}">+</button>
       </div>
     </div>`).join("");
-  $("total").textContent = brl(total);
+  atualizarResumo();
 }
 
 function openSheet() {
@@ -540,7 +556,9 @@ function sendWhatsApp() {
   const name = $("name").value.trim(), addr = $("addr").value.trim(), delivery = mode() === "Entrega";
   $("f-name").classList.toggle("bad", !name);
   $("f-addr").classList.toggle("bad", delivery && !addr);
+  $("f-bairro").classList.toggle("bad", delivery && bairros.length > 0 && !$("bairro").value);
   if (!name) return $("name").focus();
+  if (delivery && bairros.length && !$("bairro").value) return $("bairro").focus();
   if (delivery && !addr) return $("addr").focus();
   if (!validarPagamento()) return;
 
@@ -548,7 +566,7 @@ function sendWhatsApp() {
   const grouped = {};
   cart.forEach(c => (grouped[c.category] = grouped[c.category] || []).push(c));
   let msg = `*Novo Pedido - ${$("comercio-name").textContent}*\n*Cliente:* ${name}\n`;
-  msg += delivery ? `*Entrega:* ${addr}\n` : `*Retirada no local*\n`;
+  msg += delivery ? `*Entrega:* ${addr}${bairros.length ? " - " + $("bairro").value : ""}\n` : `*Retirada no local*\n`;
   msg += `\n*Itens:*\n`;
   for (const cat in grouped) {
     msg += `\n*${cat}*\n`;
@@ -559,7 +577,12 @@ function sendWhatsApp() {
     });
   }
   const modo = $("pay").value;
-  msg += `\n==================\n*Total:* ${brl(total)}\n`;
+  const taxa = delivery ? taxaAplicada() : 0;
+  total += taxa;
+  msg += `\n==================\n`;
+  if (taxa > 0) msg += `*Taxa de entrega:* ${brl(taxa)}\n`;
+  else if (delivery && gratisAtivo()) msg += `*Taxa de entrega:* Grátis\n`;
+  msg += `*Total:* ${brl(total)}\n`;
   if (modo === "dividir") {
     msg += `*Pagamento dividido:*\n`;
     split.forEach(l => { msg += `• ${l.forma}: ${brl(money(l.valor))}${l.forma === "Dinheiro" && l.troco.trim() ? ` (troco para ${brl(money(l.troco))}; ${levarTroco(money(l.troco), money(l.valor))})` : ""}\n`; });
@@ -603,6 +626,8 @@ $("pay").addEventListener("change", () => {
 });
 document.querySelectorAll('input[name="modo"]').forEach(r => r.addEventListener("change", () => {
   $("f-addr").hidden = mode() !== "Entrega";
+  $("f-bairro").hidden = !bairros.length || mode() !== "Entrega";
+  atualizarResumo(); syncPagamento();
 }));
 
 window.addEventListener("DOMContentLoaded", () => { loadConfig(); loadMenu(); });
@@ -658,6 +683,7 @@ $("pix-box").addEventListener("click", e => {
 });
 
 /* Meus pedidos + limpeza após o envio (salvo neste aparelho) */
+let bairroSalvo = "";
 const ORD_KEY = "pedidos:" + sheetID, CLIENT_KEY = "cliente:" + sheetID;
 let orders = [];
 try {
@@ -668,6 +694,7 @@ try {
   const k = JSON.parse(localStorage.getItem(CLIENT_KEY) || "{}");
   if (k.name) $("name").value = k.name;
   if (k.addr) $("addr").value = k.addr;
+  bairroSalvo = k.bairro || "";
 } catch (e) {}
 const saveOrders = () => { try { localStorage.setItem(ORD_KEY, JSON.stringify(orders)); } catch (e) {} };
 
@@ -683,7 +710,7 @@ function finishOrder(name, addr, delivery, total) {
     items: cart.map(c => ({ name: c.name, category: c.category, size: c.size, meio: c.meio || "", extras: c.extras || [], price: c.price, qty: c.qty, obs: c.obs || "" }))
   });
   orders = orders.slice(0, 20); saveOrders();
-  try { localStorage.setItem(CLIENT_KEY, JSON.stringify({ name, addr })); } catch (e) {}
+  try { localStorage.setItem(CLIENT_KEY, JSON.stringify({ name, addr, bairro: $("bairro").value })); } catch (e) {}
   cart = [];
   $("obs").value = ""; $("troco").value = "";
   $("troco-erro").textContent = ""; $("f-troco").classList.remove("bad"); $("split-erro").textContent = "";
@@ -751,7 +778,35 @@ const FORMAS = ["Pix", "Cartão de Crédito", "Cartão de Débito", "Dinheiro"];
 let split = [];
 let manualIdx = null;   // com 2 formas: qual linha o cliente digitou por último (a outra é calculada)
 const cents = n => Math.round(n * 100);
-const totalPedido = () => cart.reduce((a, c) => a + c.qty * c.price, 0);
+const subtotalPedido = () => cart.reduce((a, c) => a + c.qty * c.price, 0);
+// Taxa de entrega (aba config, coluna taxaentrega): só entra quando o cliente escolhe "Entrega"
+let taxaEntrega = 0;
+let bairros = [], entregaGratis = 0;   // bairros: aba "entrega"; entregaGratis: coluna entregagratis da config
+// taxa da entrega: do bairro escolhido (se houver aba "entrega") ou a taxa única da config
+function taxaBase() {
+  if (mode() !== "Entrega") return 0;
+  if (bairros.length) { const b = bairros.find(x => x.nome === $("bairro").value); return b ? b.taxa : 0; }
+  return taxaEntrega > 0 ? taxaEntrega : 0;
+}
+const gratisAtivo = () => entregaGratis > 0 && taxaBase() > 0 && subtotalPedido() >= entregaGratis;
+const taxaAplicada = () => gratisAtivo() ? 0 : taxaBase();
+function renderBairros() {
+  const atual = $("bairro").value || bairroSalvo;
+  $("bairro").innerHTML = '<option value="">Escolha o bairro…</option>' + bairros.map(b =>
+    `<option value="${esc(b.nome)}"${b.nome === atual ? " selected" : ""}>${esc(b.nome)} — ${b.taxa > 0 ? brl(b.taxa) : "grátis"}</option>`).join("");
+  $("f-bairro").hidden = !bairros.length || mode() !== "Entrega";
+}
+const totalPedido = () => Math.round((subtotalPedido() + taxaAplicada()) * 100) / 100;
+function atualizarResumo() {
+  const sub = subtotalPedido(), base = taxaBase(), grat = gratisAtivo();
+  $("linha-sub").hidden = $("linha-taxa").hidden = !(base > 0);
+  $("sub").textContent = brl(sub); $("taxa").textContent = grat ? "Grátis" : brl(base);
+  $("total").textContent = brl(totalPedido());
+  const falta = entregaGratis - sub;
+  const mostrarDica = mode() === "Entrega" && entregaGratis > 0 && falta > 0 && (bairros.length ? (!$("bairro").value || base > 0) : taxaEntrega > 0);
+  $("dica-gratis").hidden = !mostrarDica;
+  if (mostrarDica) $("dica-gratis").textContent = `Faltam ${brl(falta)} para a entrega ser grátis.`;
+}
 // Aceita "50", "50,5", "12.50" e "1.500,00"
 const money = s => {
   s = String(s ?? "").replace(/[^\d,.]/g, "");
@@ -1002,6 +1057,8 @@ function atualizarStatus() {
   $("fechado-erro").textContent = fechado ? "Estamos fechados: não dá para enviar o pedido agora. " + (s.aviso || "") : "";
 }
 setInterval(atualizarStatus, 60000);
+
+$("bairro").addEventListener("change", () => { $("f-bairro").classList.remove("bad"); atualizarResumo(); syncPagamento(); });
 </script>
 </body>
 </html>
