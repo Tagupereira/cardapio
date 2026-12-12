@@ -333,6 +333,18 @@ const ic = (href, svg, label) => `<a class="ic" href="${esc(href)}" target="_bla
 const toUrl = (v, base) => /^(https?:|mailto:)/.test(v) ? v : base + String(v).replace(/^@/, "");
 
 // Lê a planilha com limite de 8 s; se falhar, usa a última cópia salva neste aparelho
+// Mantém a coluna como está e acrescenta um apelido normalizado: "Aviso Fechado" também vale como avisofechado
+function normRows(rows) {
+  return rows.map(r => {
+    if (!r || typeof r !== "object") return r;
+    const o = { ...r };
+    for (const [k, v] of Object.entries(r)) {
+      const n = k.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (n && !(n in o)) o[n] = v;
+    }
+    return o;
+  });
+}
 async function getSheet(name) {
   const key = "sheet:" + sheetID + ":" + name;
   try {
@@ -342,9 +354,9 @@ async function getSheet(name) {
     const d = await r.json();
     if (!Array.isArray(d)) throw new Error("resposta inválida");
     try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) {}
-    return d;
+    return normRows(d);
   } catch (e) {
-    try { const c = JSON.parse(localStorage.getItem(key)); if (Array.isArray(c)) return c; } catch (_) {}
+    try { const c = JSON.parse(localStorage.getItem(key)); if (Array.isArray(c)) return normRows(c); } catch (_) {}
     throw e;
   }
 }
@@ -372,8 +384,7 @@ async function loadConfig() {
         .filter(b => b.nome && !isNaN(b.taxa) && !b.off);
       renderBairros(); atualizarResumo(); syncPagamento();
     });
-    horario = { forcar: slugify(c.aberto || ""), aviso: String(c.avisofechado || "").trim(), tz: String(c.fusohorario || "").trim() || "America/Sao_Paulo",
-      dias: DIAS.map(d => parseFaixas(c[d])), temHorario: DIAS.some(d => String(c[d] || "").trim()) };
+    horario = montarHorario(c);
     atualizarStatus();
     const out = [];
     if (c.instagram) out.push(ic(toUrl(c.instagram, "https://instagram.com/"), ICONS.ig, "Instagram"));
@@ -1014,6 +1025,31 @@ let horario = null;
 const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sab"];
 const NOMES_DIA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const hhmm = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const NOME_DIA = { dom: 0, domingo: 0, seg: 1, segunda: 1, ter: 2, terca: 2, qua: 3, quarta: 3, qui: 4, quinta: 4, sex: 5, sexta: 5, sab: 6, sabado: 6 };
+// "seg, qua, qui" -> [1,3,4]; "seg-sex" ou "segunda a sexta" -> [1..5]; outro nome de coluna -> null
+function diasDoCabecalho(chave) {
+  const raw = String(chave).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/-?feira/g, "").replace(/\b(a|ate)\b/g, "-").replace(/\be\b/g, " ").replace(/\s*-\s*/g, "-");
+  const dias = [];
+  for (const t of raw.split(/[^a-z-]+/).filter(Boolean)) {
+    const idx = t.split("-").filter(Boolean).map(x => NOME_DIA[x]);
+    if (!idx.length || idx.some(x => x === undefined)) return null;
+    if (idx.length === 2) { let d = idx[0]; for (let k = 0; k < 7; k++) { dias.push(d); if (d === idx[1]) break; d = (d + 1) % 7; } }
+    else dias.push(...idx);
+  }
+  return dias.length ? dias : null;
+}
+function montarHorario(c) {
+  const dias = [[], [], [], [], [], [], []]; let tem = false;
+  for (const [chave, valor] of Object.entries(c)) {
+    const ds = diasDoCabecalho(chave);
+    if (!ds) continue;
+    if (String(valor || "").trim()) tem = true;
+    const f = parseFaixas(valor);
+    ds.forEach(d => { dias[d] = f; });
+  }
+  return { forcar: slugify(c.aberto || ""), aviso: String(c.avisofechado || "").trim(), tz: String(c.fusohorario || "").trim() || "America/Sao_Paulo", dias, temHorario: tem };
+}
 function parseFaixas(txt) {
   const out = [];
   for (const m of String(txt || "").matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)) {
@@ -1033,7 +1069,7 @@ function agoraLoja(tz) {
 function statusLoja(h = horario, agora = h && agoraLoja(h.tz)) {
   if (!h) return null;
   if (h.forcar === "nao") return { aberto: false, texto: "Fechado no momento", aviso: h.aviso };
-  if (h.forcar === "sim") return { aberto: true, texto: "Aberto agora" };
+  if (h.forcar === "sempre" || h.forcar === "24h") return { aberto: true, texto: "Aberto agora" };   // "sim" ou vazio = segue o horário
   if (!h.temHorario) return null;
   const { dia, min } = agora;
   for (const [ini, fim] of h.dias[dia]) if (min >= ini && min < fim) return { aberto: true, texto: `Aberto agora · até ${hhmm(fim)}` };
