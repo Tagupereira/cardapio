@@ -1045,6 +1045,7 @@ function montarHorario(c) {
     const ds = diasDoCabecalho(chave);
     if (!ds) continue;
     if (String(valor || "").trim()) tem = true;
+    if (!String(valor || "").trim()) continue;   // coluna de dias vazia não apaga o horário de outra coluna
     const f = parseFaixas(valor);
     ds.forEach(d => { dias[d] = f; });
   }
