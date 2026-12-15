@@ -6,37 +6,37 @@
         {
           "nome": "Guirlanda de Ninho",
           "descricao": "Base de brownie, cobertura de ninho com morangos e brigadeiro de ninho.",
-          "valor": "R$ 170",
+          "valor": "R$ 80",
           "img": "IMG/2.jpg"
         },
         {
           "nome": "Guirlanda de Chocolate",
           "descricao": "Base de brownie, cobertura de brigadeiro com morangos e brigadeiros tradicionais.",
-          "valor": "R$ 170",
+          "valor": "R$ 80",
           "img": "IMG/3.jpg"
         },
         {
           "nome": "Guirlanda de Ninho com Nutella",
           "descricao": "Base de brownie, cobertura de ninho com Nutella, morangos e brigadeiro de ninho.",
-          "valor": "R$ 180",
+          "valor": "R$ 95",
           "img": "IMG/4.jpg"
         },
         {
           "nome": "Guirlanda de Brigadeiro com Nutella",
           "descricao": "Base de brownie, cobertura de brigadeiro com Nutella, morangos e brigadeiro tradicional.",
-          "valor": "R$ 180",
+          "valor": "R$ 95",
           "img": "IMG/5.jpg"
         },
         {
           "nome": "Guirlanda de Ninho com Brigadeiro e Nutella",
           "descricao": "Base de brownie, cobertura de ninho, brigadeiro e Nutella, com morangos e brigadeiros de ninho e\n                    tradicional.",
-          "valor": "R$ 180",
+          "valor": "R$ 95",
           "img": "IMG/6.jpg"
         },
         {
           "nome": "Guirlanda de Ninho com Brigadeiro e Bueno",
           "descricao": "Base de brownie, cobertura de ninho, brigadeiro e Bueno, com morangos e brigadeiros de ninho e\n                    tradicional.",
-          "valor": "R$ 180",
+          "valor": "R$ 95",
           "img": "IMG/7.jpg"
         }
       ],
@@ -51,11 +51,11 @@
           "valor": [
             {
               "descricao": "Pequeno - serve de 4 a 6 pessoas",
-              "preco": "R$ 60"
+              "preco": "R$ 70"
             },
             {
               "descricao": "Grande - serve de 8 a 10 pessoas",
-              "preco": "R$ 160"
+              "preco": "R$ 130"
             }
           ],
           "img": "IMG/8.jpg"
@@ -66,11 +66,11 @@
           "valor":[
             {
               "descricao": "Pequeno - serve de 4 a 6 pessoas",
-              "preco": "R$ 60"
+              "preco": "R$ 70"
             },
             {
               "descricao": "Grande - serve de 8 a 10 pessoas",
-              "preco": "R$ 160"
+              "preco": "R$ 130"
             }
           ],
           "img": "IMG/9.jpg"
@@ -81,11 +81,11 @@
           "valor": [
             {
               "descricao": "Pequeno - serve de 4 a 6 pessoas",
-              "preco": "R$ 60"
+              "preco": "R$ 80"
             },
             {
               "descricao": "Grande - serve de 8 a 10 pessoas",
-              "preco": "R$ 160"
+              "preco": "R$ 150"
             }
           ],
           "img": "IMG/10.jpg"
@@ -96,11 +96,11 @@
           "valor":  [
             {
               "descricao": "Pequeno - serve de 4 a 6 pessoas",
-              "preco": "R$ 60"
+              "preco": "R$ 80"
             },
             {
               "descricao": "Grande - serve de 8 a 10 pessoas",
-              "preco": "R$ 160"
+              "preco": "R$ 150"
             }
           ],
           "img": "IMG/11.jpg"
