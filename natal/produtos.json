@@ -6,41 +6,41 @@
         {
           "nome": "Guirlanda de Ninho",
           "descricao": "Base de brownie, cobertura de ninho com morangos e brigadeiro de ninho.",
-          "valor": "Consulte",
+          "valor": "R$ 170",
           "img": "IMG/2.jpg"
         },
         {
           "nome": "Guirlanda de Chocolate",
           "descricao": "Base de brownie, cobertura de brigadeiro com morangos e brigadeiros tradicionais.",
-          "valor": "Consulte",
+          "valor": "R$ 170",
           "img": "IMG/3.jpg"
         },
         {
           "nome": "Guirlanda de Ninho com Nutella",
           "descricao": "Base de brownie, cobertura de ninho com Nutella, morangos e brigadeiro de ninho.",
-          "valor": "Consulte",
+          "valor": "R$ 180",
           "img": "IMG/4.jpg"
         },
         {
           "nome": "Guirlanda de Brigadeiro com Nutella",
           "descricao": "Base de brownie, cobertura de brigadeiro com Nutella, morangos e brigadeiro tradicional.",
-          "valor": "Consulte",
+          "valor": "R$ 180",
           "img": "IMG/5.jpg"
         },
         {
           "nome": "Guirlanda de Ninho com Brigadeiro e Nutella",
           "descricao": "Base de brownie, cobertura de ninho, brigadeiro e Nutella, com morangos e brigadeiros de ninho e\n                    tradicional.",
-          "valor": "Consulte",
+          "valor": "R$ 180",
           "img": "IMG/6.jpg"
         },
         {
           "nome": "Guirlanda de Ninho com Brigadeiro e Bueno",
           "descricao": "Base de brownie, cobertura de ninho, brigadeiro e Bueno, com morangos e brigadeiros de ninho e\n                    tradicional.",
-          "valor": "Consulte",
+          "valor": "R$ 180",
           "img": "IMG/7.jpg"
         }
       ],
-      "observacao": "Todas com base de brownie · valores sob consulta"
+      "observacao": "Todas com base de brownie"
     },
     {
       "categoria": "Tortas",
@@ -50,12 +50,12 @@
           "descricao": "Base de bolacha crocante, recheada com mousse de limão e raspas de limão.",
           "valor": [
             {
-              "descricao": "1 Litro · aprox. 800g serve de 3 a 5 pessoas",
-              "preco": "R$ 65"
+              "descricao": "Pequeno - serve de 4 a 6 pessoas",
+              "preco": "R$ 60"
             },
             {
-              "descricao": "2 Litros · aprox. 1400g serve de 8 a 10 pessoas",
-              "preco": "R$ 120"
+              "descricao": "2 Litros · aprox. 1400g serve de 12 a 15 pessoas",
+              "preco": "R$ 160"
             }
           ],
           "img": "IMG/8.jpg"
@@ -63,7 +63,16 @@
         {
           "nome": "Torta de Maracujá",
           "descricao": "Base de bolacha crocante, recheada com mousse de maracujá e cobertura de maracujá.",
-          "valor": "Consulte",
+          "valor":[
+            {
+              "descricao": "Pequeno - serve de 4 a 6 pessoas",
+              "preco": "R$ 60"
+            },
+            {
+              "descricao": "2 Litros · aprox. 1400g serve de 12 a 15 pessoas",
+              "preco": "R$ 160"
+            }
+          ],
           "img": "IMG/9.jpg"
         },
         {
@@ -71,12 +80,12 @@
           "descricao": "Base de bolacha crocante, recheada com doce de leite e banana, coberta com chantilly e canela.",
           "valor": [
             {
-              "descricao": "1 Litro · aprox. 800g serve de 3 a 5 pessoas",
-              "preco": "R$ 65"
+              "descricao": "Pequeno - serve de 4 a 6 pessoas",
+              "preco": "R$ 60"
             },
             {
-              "descricao": "2 Litros · aprox. 1400g serve de 8 a 10 pessoas",
-              "preco": "R$ 120"
+              "descricao": "Grande - serve de 8 a 10 pessoas",
+              "preco": "R$ 160"
             }
           ],
           "img": "IMG/10.jpg"
@@ -84,7 +93,16 @@
         {
           "nome": "Cheesecake de Morango",
           "descricao": "Base de bolacha crocante, recheada com creme e cobertura de morango.",
-          "valor": "Consulte",
+          "valor":  [
+            {
+              "descricao": "Pequeno - serve de 4 a 6 pessoas",
+              "preco": "R$ 60"
+            },
+            {
+              "descricao": "Grande - serve de 8 a 10 pessoas",
+              "preco": "R$ 160"
+            }
+          ],
           "img": "IMG/11.jpg"
         }
       ],
@@ -98,11 +116,11 @@
           "descricao": "Creme de brigadeiro branco com uvas.",
           "valor": [
             {
-              "descricao": "1 Litro · aprox. 800g serve de 3 a 5 pessoas",
+              "descricao": "Pequeno - serve de 4 a 6 pessoas",
               "preco": "R$ 70"
             },
             {
-              "descricao": "2 Litros · aprox. 1400g serve de 8 a 10 pessoas",
+              "descricao": "Grande - serve de 8 a 10 pessoas",
               "preco": "R$ 130"
             }
           ],
@@ -113,11 +131,11 @@
           "descricao": "Creme de brigadeiro branco com morangos.",
           "valor": [
             {
-              "descricao": "1 Litro · aprox. 800g serve de 3 a 5 pessoas",
+              "descricao": "Pequeno - serve de 4 a 6 pessoas",
               "preco": "R$ 70"
             },
             {
-              "descricao": "2 Litros · aprox. 1400g serve de 8 a 10 pessoas",
+              "descricao": "Grande - serve de 8 a 10 pessoas",
               "preco": "R$ 130"
             }
           ],
@@ -133,12 +151,12 @@
           "descricao": "Mousse cremosa feita com a polpa do maracujá e ganache de chocolate.",
           "valor": [
             {
-              "descricao": "1 Litro · aprox. 800g serve de 3 a 5 pessoas",
-              "preco": "R$ 65"
+              "descricao": "Pequeno - serve de 4 a 6 pessoas",
+              "preco": "R$ 60"
             },
             {
-              "descricao": "2 Litros · aprox. 1400g serve de 8 a 10 pessoas",
-              "preco": "R$ 120"
+              "descricao": "Grande - serve de 8 a 10 pessoas",
+              "preco": "R$ 100"
             }
           ],
           "img": "IMG/14.jpg"
@@ -146,13 +164,31 @@
         {
           "nome": "Mousse de Maracujá",
           "descricao": "Mousse cremosa feita com a polpa do maracujá.",
-          "valor": "Consulte",
+          "valor": [
+            {
+              "descricao": "Pequeno - serve de 4 a 6 pessoas",
+              "preco": "R$ 60"
+            },
+            {
+              "descricao": "Grande - serve de 8 a 10 pessoas",
+              "preco": "R$ 100"
+            }
+          ],
           "img": "IMG/15.jpg"
         },
         {
           "nome": "Mousse de Limão",
           "descricao": "Mousse cremosa de limão.",
-          "valor": "Consulte",
+          "valor": [
+            {
+              "descricao": "Pequeno - serve de 4 a 6 pessoas",
+              "preco": "R$ 60"
+            },
+            {
+              "descricao": "Grande - serve de 8 a 10 pessoas",
+              "preco": "R$ 100"
+            }
+          ],
           "img": "IMG/16.jpg"
         }
       ]
@@ -165,7 +201,7 @@
           "descricao": "Pudim tradicional de leite condensado.",
           "valor": [
             {
-              "descricao": "Aprox. 1000g serve de 6 a 8 pessoas",
+              "descricao": "Grande - serve de 8 a 10 pessoas",
               "preco": "R$ 90"
             }
           ],

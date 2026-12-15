@@ -170,13 +170,13 @@
         }
 
         .pr b {
-            font-size: 24px;
+            font-size: 30px;
             display: block;
             margin-top: 2px;
         }
 
         .pr .ask {
-            font-size: 18px;
+            font-size: 30px;
         }
 
         .ph {
@@ -553,14 +553,14 @@
                                 detalhe.textContent = opcao.descricao || "Valor";
                                 const preco = document.createElement("b");
                                 preco.textContent = opcao.preco || "Consulte";
-                                caixa.append(detalhe, preco);
+                                caixa.append(preco, detalhe);
                                 precos.appendChild(caixa);
                             });
                         } else {
                             precos.className = "pr one";
                             const caixa = document.createElement("div");
                             const detalhe = document.createElement("small");
-                            detalhe.textContent = "Valor";
+                            detalhe.textContent = "";
                             const preco = document.createElement("b");
                             preco.className = "ask";
                             preco.textContent = typeof produto.valor === "string" && produto.valor
