@@ -1,0 +1,16 @@
+[
+  {
+    "ativo": true,
+    "tipo": "importante",
+    "titulo": "ATENÇÃO",
+    "mensagem": "ENCOMENDAS Somente até o dia 20/12!",
+    "validade": "2026-12-20"
+  },
+  {
+    "ativo": true,
+    "tipo": "novidade",
+    "titulo": "ATENÇÃO",
+    "mensagem": "ENCOMENDAS Somente até o dia 20/12!",
+    "validade": "2026-12-19"
+  }
+]

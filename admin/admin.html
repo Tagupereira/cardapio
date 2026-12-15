@@ -78,6 +78,7 @@ input[type=text],input[type=password],input[type=url],input[type=search],input[t
   <div class="abas"><button id="t-loja" class="on">Loja</button><button id="t-cardapio">Cardápio</button></div>
 
   <div class="wrap" style="padding-top:0">
+    <div id="alerta" class="card" hidden style="border-color:var(--erro)"></div>
     <p class="nota" style="margin:0 0 12px">As mudanças levam cerca de 30 segundos para aparecer no cardápio dos clientes.</p>
 
     <section id="aba-loja">
@@ -131,6 +132,7 @@ input[type=text],input[type=password],input[type=url],input[type=search],input[t
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
+const PLANILHA_ID = "1dUpN4a6PFuxnxCU1S_fTniiGmifhha8X3XfNYvszbjc";   // a planilha que o cardápio lê (sheetID do index.html)
 const API = "";   // cole aqui o endereço do Apps Script (termina em /exec). Se deixar vazio, a tela de login pede e guarda neste aparelho.
 
 const $ = id => document.getElementById(id);
@@ -164,7 +166,15 @@ function toast(msg, erro) {
 }
 
 /* ---------- entrada ---------- */
-function mostrarApp() { $("login").hidden = true; $("app").hidden = false; preencher(); }
+function mostrarApp() { $("login").hidden = true; $("app").hidden = false; preencher(); avisarPlanilha(); }
+function avisarPlanilha() {
+  const a = $("alerta"), errada = dados.planilhaId && dados.planilhaId !== PLANILHA_ID;
+  a.hidden = false;
+  a.style.borderColor = errada ? "var(--erro)" : "var(--linha)";
+  a.innerHTML = errada
+    ? `<b style="color:var(--erro)">Atenção: este painel está ligado a OUTRA planilha.</b><p class="nota">Ligado a: <b>${esc(dados.planilhaNome)}</b> (${esc(dados.planilhaId)})<br>O cardápio lê: ${esc(PLANILHA_ID)}<br>As mudanças feitas aqui <b>não aparecem no cardápio</b>. Cole o Code.gs em Extensões > Apps Script dentro da planilha certa e publique de novo.</p>`
+    : `<p class="nota" style="margin:0">Planilha ligada: <b>${esc(dados.planilhaNome || "?")}</b> ✓</p>`;
+}
 
 async function entrar(evento) {
   evento?.preventDefault();
@@ -186,7 +196,7 @@ $("sair").addEventListener("click", () => { sessionStorage.removeItem("painel:se
 if (!apiUrl()) $("box-url").hidden = false;
 if (senha && apiUrl()) chamar("carregar").then(d => { dados = d; mostrarApp(); }).catch(() => sessionStorage.removeItem("painel:senha"));
 
-async function recarregar() { dados = await chamar("carregar"); preencher(); }
+async function recarregar() { dados = await chamar("carregar"); preencher(); avisarPlanilha(); }
 
 /* ---------- abas ---------- */
 function aba(qual) {
@@ -314,7 +324,11 @@ $("busca").addEventListener("input", filtrar);
 async function salvarItem(linhaEl, campos, desfazer) {
   const item = dados.itens.find(x => x.linha === +linhaEl.dataset.l);
   linhaEl.classList.add("busy");
-  try { await chamar("salvarItem", { linha: item.linha, nome: item.nome, ...campos }); Object.assign(item, campos); toast("Salvo ✓"); }
+  try {
+    const r = await chamar("salvarItem", { linha: item.linha, nome: item.nome, ...campos });
+    for (const k of Object.keys(campos)) if (r.lido && String(r.lido[k]).trim() !== String(campos[k]).trim()) throw new Error(`A planilha respondeu, mas mostra "${r.lido[k]}" em vez de "${campos[k]}".`);
+    Object.assign(item, campos); toast(`Salvo ✓ (linha ${r.linha})`);
+  }
   catch (e) { desfazer(); toast(e.message, true); }
   finally { linhaEl.classList.remove("busy"); }
 }
@@ -322,7 +336,6 @@ $("lista").addEventListener("click", e => {
   const b = e.target.closest(".est button"); if (!b) return;
   const linha = b.closest(".item"), botoes = [...linha.querySelectorAll(".est button")];
   const antes = botoes.find(x => x.className)?.dataset.v;
-  if (b.dataset.v === antes) return;
   botoes.forEach(x => { x.className = x === b ? "on-" + x.dataset.v : ""; });
   salvarItem(linha, { estado: b.dataset.v }, () => botoes.forEach(x => { x.className = x.dataset.v === antes ? "on-" + antes : ""; }));
 });
